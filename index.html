@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amazon Seller Academy — Training Simulator</title>
+<title>Amazon Seller Academy PRO — Training Simulator</title>
 <style>
 :root{--navy:#172337;--navy2:#22334d;--orange:#f3a847;--bg:#f3f5f8;--card:#fff;--text:#202b3c;--muted:#68778c;--line:#e2e7ee;--green:#16845b;--red:#c34d4d;--blue:#2868b2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Arial,Helvetica,sans-serif;color:var(--text)}
@@ -33,14 +33,14 @@ textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-co
 .success{color:var(--green)}.negative{color:var(--red)}.bar{height:8px;background:#edf0f4;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green)}
 .task{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}
 .hidden{display:none!important}.tag{font-size:11px;color:var(--blue);font-weight:700}
-#toast{position:fixed;bottom:18px;right:18px;background:#172337;color:#fff;padding:12px 16px;border-radius:8px;display:none;max-width:320px;z-index:9}
+.product-gallery{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.product-gallery img{width:110px;height:110px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;padding:5px}.field-error{display:block;color:var(--red);font-size:12px;margin-top:5px}.low-stock{color:var(--red);font-weight:700}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.toolbar input{max-width:280px}.statline{display:flex;gap:12px;flex-wrap:wrap}.statline .pill{margin:3px 0}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8bb9ec;outline-offset:2px}#toast{position:fixed;bottom:18px;right:18px;background:#172337;color:#fff;padding:12px 16px;border-radius:8px;display:none;max-width:320px;z-index:9}
 @media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{grid-template-columns:190px minmax(0,1fr)}main{padding:16px}}
 @media(max-width:650px){.shell{display:block}aside{padding:8px;position:static}nav{display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;width:auto;padding:9px}.navlabel{display:none}main{padding:13px}.grid{grid-template-columns:1fr 1fr}.cols,.two{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.top{padding:12px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">SELLER <span>ACADEMY</span> <small> / Training Simulator</small></div>
+  <div class="brand">SELLER <span>ACADEMY PRO</span> <small> / Training Simulator</small></div>
   <div><span class="pill">DEMO ENVIRONMENT</span> <small id="modeText">Learning mode</small></div>
 </header>
 <div class="shell">
@@ -72,6 +72,16 @@ textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-co
   <div class="card"><div class="metriclabel">Lifetime sales</div><div class="metric" id="sales">$0.00</div><span class="pill">Simulated</span></div>
   <div class="card"><div class="metriclabel">Open orders</div><div class="metric" id="openOrders">0</div><span class="pill">Customer orders</span></div>
   <div class="card"><div class="metriclabel">Active listings</div><div class="metric" id="listingCount">0</div><span class="pill">Catalog</span></div>
+ </div>
+ <div class="grid" style="margin-top:14px">
+  <div class="card"><div class="metriclabel">Total products</div><div class="metric" id="dashProducts">0</div></div>
+  <div class="card"><div class="metriclabel">Available inventory</div><div class="metric" id="dashInventory">0</div></div>
+  <div class="card"><div class="metriclabel">Purchase orders</div><div class="metric" id="dashPOs">0</div></div>
+  <div class="card"><div class="metriclabel">FBA shipments</div><div class="metric" id="dashShipments">0</div></div>
+  <div class="card"><div class="metriclabel">Orders</div><div class="metric" id="dashOrders">0</div></div>
+  <div class="card"><div class="metriclabel">Revenue</div><div class="metric" id="dashRevenue">$0.00</div></div>
+  <div class="card"><div class="metriclabel">Estimated profit</div><div class="metric" id="dashProfit">$0.00</div></div>
+  <div class="card"><div class="metriclabel">Account health</div><div class="metric" id="dashHealth">Training only</div></div>
  </div>
  <div class="cols">
   <div class="card"><h2>Business activity</h2><div class="tablewrap"><table><thead><tr><th>Activity</th><th>Type</th><th>Status</th></tr></thead><tbody id="activityRows"><tr><td colspan="3" class="muted">No activity yet. Start by researching a product.</td></tr></tbody></table></div></div>
@@ -127,17 +137,19 @@ textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-co
  </form>
  <div id="listingHint" class="muted small">Create listings and practise product identifiers, dimensions, weights and pricing.</div>
  </div>
- <div class="card" style="margin-top:14px"><h2>Your listings</h2><div class="tablewrap"><table><thead><tr><th>Title</th><th>ASIN / ID</th><th>SKU</th><th>Price</th><th>Dimensions</th><th>Status</th></tr></thead><tbody id="listingRows"></tbody></table></div></div>
+ <div class="card" style="margin-top:14px"><h2>Your listings</h2><div class="toolbar"><input id="listingSearch" type="search" placeholder="Search listings by title, SKU or ID" aria-label="Search listings"><button class="btn" onclick="exportListingsCSV()">Export listings CSV</button></div><div class="tablewrap"><table><thead><tr><th>Title</th><th>ASIN / ID</th><th>SKU</th><th>Price</th><th>Dimensions</th><th>Status</th></tr></thead><tbody id="listingRows"></tbody></table></div></div>
 </section>
 
 <section id="inventory" class="page hidden">
  <div class="pagehead"><div><h1>Inventory & FBA shipping</h1><div class="muted">Receive demo supplier stock, prepare cartons and generate practice-only labels.</div></div><button class="btn primary" onclick="showForm('shipmentForm')">＋ Create FBA shipment</button></div>
- <div class="card"><h2>Inventory</h2><div class="tablewrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Available units</th><th>Reserved</th><th>Fulfilment</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
+ <div class="card"><h2>Inventory</h2><div class="toolbar"><input id="inventorySearch" type="search" placeholder="Search inventory by product or SKU" aria-label="Search inventory"><button class="btn" onclick="exportInventoryCSV()">Export inventory CSV</button></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Available units</th><th>Reserved</th><th>Fulfilment</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
  <div class="card" style="margin-top:14px"><h2>Shipment plan builder</h2>
  <form id="shipmentForm" class="hidden">
   <label>Listing</label><select id="shipListing"></select>
   <div class="formgrid"><div><label>Units to ship</label><input id="shipQty" type="number" min="1" value="50" required></div><div><label>Number of cartons</label><input id="shipBoxes" type="number" min="1" value="2" required></div></div>
-  <div class="formgrid"><div><label>Carton length (cm)</label><input id="boxL" type="number" min=".1" value="40" required></div><div><label>Carton width (cm)</label><input id="boxW" type="number" min=".1" value="30" required></div><div><label>Carton height (cm)</label><input id="boxH" type="number" min=".1" value="25" required></div><div><label>Carton weight (kg)</label><input id="boxWeight" type="number" min=".1" value="8" step=".1" required></div></div>
+  <div class="formgrid"><div><label>Carton length (cm)</label><input id="boxL" type="text" inputmode="decimal" value="40" autocomplete="off" required></div><div><label>Carton width (cm)</label><input id="boxW" type="text" inputmode="decimal" value="30" autocomplete="off" required></div><div><label>Carton height (cm)</label><input id="boxH" type="text" inputmode="decimal" value="25" autocomplete="off" required></div><div><label>Carton weight (kg)</label><input id="boxWeight" type="text" inputmode="decimal" value="8" autocomplete="off" required></div></div>
+  <div id="shipmentError" class="field-error" role="alert" aria-live="polite"></div>
+  <div class="small muted">Measurements accept positive decimals, for example 40, 40.5 or 100.</div>
   <div class="actions"><button class="btn primary">Create simulated shipment</button><button type="button" class="btn" onclick="hideForm('shipmentForm')">Cancel</button></div>
  </form><div id="shipHint" class="muted small">Select a listing, specify carton dimensions and quantities, then create a demo shipment.</div>
  </div>
@@ -146,7 +158,7 @@ textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-co
 
 <section id="orders" class="page hidden">
  <div class="pagehead"><div><h1>Orders & returns</h1><div class="muted">Generate fictional customer orders and practise fulfilment.</div></div><button class="btn primary" onclick="createOrder()">＋ Generate demo order</button></div>
- <div class="card"><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="orderRows"></tbody></table></div></div>
+ <div class="card"><div class="toolbar"><input id="orderSearch" type="search" placeholder="Search orders" aria-label="Search orders"><button class="btn" onclick="exportOrdersCSV()">Export orders CSV</button></div><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="orderRows"></tbody></table></div></div>
  <div class="notice">Customer names and orders are fictional. Review practice focuses on policy-compliant customer service; never create, buy or manipulate customer reviews.</div>
 </section>
 
@@ -160,7 +172,7 @@ textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-co
  <div class="actions"><button class="btn primary">Launch demo campaign</button></div></form></div>
  <div class="card"><h2>Advertising metrics</h2><div class="metric" id="adSpend">$0.00</div><div class="metriclabel">Simulated campaign spend</div><p>ACOS = ad spend ÷ attributed sales × 100</p><p>ROAS = attributed sales ÷ ad spend</p><p>TACOS = ad spend ÷ total sales × 100</p><div class="muted small">Campaign performance is illustrative, not a forecast of actual results.</div></div>
  </div>
- <div class="card" style="margin-top:14px"><h2>Campaigns</h2><div class="tablewrap"><table><thead><tr><th>Campaign</th><th>Keyword</th><th>Daily budget</th><th>Demo status</th></tr></thead><tbody id="adRows"></tbody></table></div></div>
+ <div class="card" style="margin-top:14px"><h2>Campaigns</h2><div class="toolbar"><button class="btn" onclick="exportCampaignsCSV()">Export campaigns CSV</button></div><div class="tablewrap"><table><thead><tr><th>Campaign</th><th>Keyword</th><th>Daily budget</th><th>Demo status</th><th>Actions</th></tr></thead><tbody id="adRows"></tbody></table></div></div>
 </section>
 
 <section id="calculator" class="page hidden">
@@ -178,12 +190,12 @@ textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-co
 <section id="finance" class="page hidden">
  <div class="pagehead"><div><h1>Payments & business reports</h1><div class="muted">Review simulated sales, spending and training account balance.</div></div></div>
  <div class="grid">
- <div class="card"><div class="metriclabel">Demo balance</div><div class="metric" id="finBalance">$5,000.00</div></div>
+ <div class="card"><div class="metriclabel">Demo balance</div><div class="metric" id="finBalance">$50,000.00</div></div>
  <div class="card"><div class="metriclabel">Sales</div><div class="metric" id="finSales">$0.00</div></div>
  <div class="card"><div class="metriclabel">Supplier spend</div><div class="metric" id="finSpend">$0.00</div></div>
  <div class="card"><div class="metriclabel">Estimated net sales less spend</div><div class="metric" id="finNet">$0.00</div></div>
  </div>
- <div class="card"><h2>Transaction ledger</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
+ <div class="card"><h2>Transaction ledger</h2><div class="toolbar"><button class="btn" onclick="exportLedgerCSV()">Export transactions CSV</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></div>
 </section>
 
 <section id="health" class="page hidden">
@@ -250,7 +262,11 @@ textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-co
     <div><label>Estimated units sold/day</label><input id="paDaily" type="number" min="0" step="1" value="10"></div>
     <div><label>Estimated units sold/month</label><input id="paMonthly" type="number" min="0" step="1" placeholder="Auto from daily if blank"></div>
     <div><label>Research source / date</label><input id="paSource" placeholder="e.g. Amazon listing checked 1 Jan 2027"></div>
+    <div><label>Main product image URL (optional)</label><input id="paImage1" type="url" placeholder="https://…"></div>
+    <div><label>Additional image URL 2 (optional)</label><input id="paImage2" type="url" placeholder="https://…"></div>
+    <div><label>Additional image URL 3 (optional)</label><input id="paImage3" type="url" placeholder="https://…"></div>
    </div>
+   <div id="paGallery" class="product-gallery muted small" aria-live="polite">Add authorized image URLs to preview a product gallery. Use images you have permission to display.</div>
    <div class="actions" style="margin-top:12px"><button class="btn primary" onclick="paAnalyze()">Calculate product opportunity</button><button class="btn" onclick="paSave()">Save research record</button></div>
   </div>
   <div class="card">
@@ -300,7 +316,35 @@ const initial={
  inventory:{}, next:1
 };
 let state;
-try{state={...initial,...JSON.parse(localStorage.getItem(stateKey)||'{}')};if(state.balance===5000 && state.sales===0 && state.spend===0)state.balance=50000;}catch(e){state={...initial};}
+try{
+ const stored=JSON.parse(localStorage.getItem(stateKey)||'{}')||{};
+ state={...initial,...stored};
+ ['orders','listings','pos','shipments','campaigns','ledger','activity','completed'].forEach(k=>{if(!Array.isArray(state[k]))state[k]=[];});
+ if(!state.inventory||typeof state.inventory!=='object'||Array.isArray(state.inventory))state.inventory={};
+ if(!Number.isFinite(Number(state.balance)))state.balance=50000;
+ // Migrate legacy numeric stock into location-aware inventory without discarding it.
+ Object.keys(state.inventory).forEach(k=>{
+  const v=state.inventory[k];
+  if(typeof v!=='object'||v===null) state.inventory[k]={local:Math.max(0,Number(v)||0),fba:0,inTransit:0};
+  else state.inventory[k]={local:Math.max(0,Number(v.local)||0),fba:Math.max(0,Number(v.fba)||0),inTransit:Math.max(0,Number(v.inTransit)||0)};
+ });
+ state.shipments.forEach(sh=>{
+  if(sh.status==='In transit'&&!sh.received){
+   const st=state.inventory[sh.listingId]||(state.inventory[sh.listingId]={local:0,fba:0,inTransit:0});
+   if(!sh._stockMigrated){st.inTransit+=Math.max(0,Number(sh.qty)||0);sh._stockMigrated=true;}
+  }
+ });
+}catch(e){state={...initial,inventory:{}};}
+function stockFor(id){if(!state.inventory[id])state.inventory[id]={local:0,fba:0,inTransit:0};let x=state.inventory[id];if(typeof x!=='object')x=state.inventory[id]={local:Math.max(0,Number(x)||0),fba:0,inTransit:0};return x;}
+function inventoryCountForListing(l){const keys=[l.id,l.sourceProductId].filter(Boolean);return [...new Set(keys)].reduce((n,k)=>{const x=stockFor(k);return n+x.local+x.fba;},0);}
+function availableLocalForListing(l){return stockFor(l.id).local+ (l.sourceProductId&&l.sourceProductId!==l.id?stockFor(l.sourceProductId).local:0);}
+function addLocalStock(l,qty){const x=stockFor(l.id);x.local+=qty;}
+function takeInventoryForListing(l,qty){
+ const keys=[l.id,l.sourceProductId].filter(Boolean);
+ for(const k of [...new Set(keys)]){const x=stockFor(k),n=Math.min(x.local,qty);x.local-=n;qty-=n;if(!qty)break;}
+ for(const k of [...new Set(keys)]){const x=stockFor(k),n=Math.min(x.fba,qty);x.fba-=n;qty-=n;if(!qty)break;}
+ return qty===0;
+}
 const products=[
  {id:'p1',name:'Stainless Steel Water Bottle',asin:'DEMO-B0TRAIN001',model:'Private Label',sales:420,competition:'Medium',price:24.99,cost:5.2,supplier:'s1'},
  {id:'p2',name:'Desk Cable Organizer Set',asin:'DEMO-B0TRAIN002',model:'Wholesale',sales:680,competition:'High',price:14.99,cost:3.1,supplier:'s2'},
@@ -320,7 +364,24 @@ const missions=[
  ['Process a customer order','Generate and process a demo customer order.','orders'],
  ['Calculate profitability','Use the profit calculator and review the result.','calculator']
 ];
-function save(){localStorage.setItem(stateKey,JSON.stringify(state));renderAll();}
+function save(){try{localStorage.setItem(stateKey,JSON.stringify(state));}catch(e){toast('Could not save: browser storage may be full or disabled.');}renderAll();}
+function inventoryKeyForListing(listing){
+ return listing.sourceProductId || listing.id;
+}
+function inventoryCountForListing(listing){
+ const key=inventoryKeyForListing(listing);
+ return Number(state.inventory[listing.id]||0)+ (key!==listing.id?Number(state.inventory[key]||0):0);
+}
+function takeInventoryForListing(listing,qty){
+ const key=inventoryKeyForListing(listing);
+ if(key!==listing.id){
+  const fromSource=Math.min(Number(state.inventory[key]||0),qty);
+  state.inventory[key]=Number(state.inventory[key]||0)-fromSource;
+  const remaining=qty-fromSource;
+  if(remaining)state.inventory[listing.id]=Number(state.inventory[listing.id]||0)-remaining;
+ }else state.inventory[listing.id]=Number(state.inventory[listing.id]||0)-qty;
+}
+
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2800);}
 function log(msg,type='Activity',status='Completed'){state.activity.unshift({msg,type,status});state.activity=state.activity.slice(0,12);}
 function ledger(desc,type,amount){state.ledger.unshift({date:new Date().toLocaleDateString(),desc,type,amount});}
@@ -334,38 +395,162 @@ function renderDashboard(){
  $('balance').textContent=money(state.balance);$('sales').textContent=money(state.sales);
  $('openOrders').textContent=state.orders.filter(o=>o.status==='Unshipped').length;
  $('listingCount').textContent=state.listings.length;
+ const totalInv=state.listings.reduce((n,l)=>n+inventoryCountForListing(l),0);
+ const setMetric=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+ setMetric('dashProducts',new Set(state.listings.map(l=>l.sourceProductId||l.id)).size);
+ setMetric('dashInventory',totalInv);setMetric('dashPOs',state.pos.length);setMetric('dashShipments',state.shipments.length);
+ setMetric('dashOrders',state.orders.length);setMetric('dashProfit',money(state.sales-state.spend));
+ setMetric('dashRevenue',money(state.sales));setMetric('dashHealth','Training only');
  $('activityRows').innerHTML=state.activity.length?state.activity.map(a=>`<tr><td>${esc(a.msg)}</td><td>${esc(a.type)}</td><td><span class="pill">${esc(a.status)}</span></td></tr>`).join(''):'<tr><td colspan="3" class="muted">No activity yet. Start by researching a product.</td></tr>';
 }
 function renderResearch(){$('researchRows').innerHTML=products.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.asin}</td><td>${p.model}</td><td>${p.sales.toLocaleString()}</td><td>${p.competition}</td><td>${money(p.price)}</td><td><button class="btn" onclick="useProduct('${p.id}')">Use product</button></td></tr>`).join('');}
-function useProduct(id){const p=products.find(x=>x.id===id);$('lTitle').value=p.name;$('lSku').value='SKU-'+p.id.toUpperCase();$('lPrice').value=p.price;$('lModel').value=p.model==='Wholesale'?'Wholesale — match existing listing':'Private Label';$('poProduct').value=id;$('poPrice').value=p.cost;go('catalog');showForm('listingForm');toast('Demo product copied into listing form.');}
-function renderSuppliers(){$('supplierRows').innerHTML=suppliers.map(s=>`<tr><td><b>${s.name}</b></td><td>${s.type}</td><td>${s.moq}</td><td>${money(s.cost)}</td></tr>`).join('');$('poSupplier').innerHTML=suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');$('poProduct').innerHTML=products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');}
-$('poProduct').addEventListener('change',()=>{let p=products.find(x=>x.id===$('poProduct').value);if(p)$('poPrice').value=p.cost;});
-$('poForm').addEventListener('submit',e=>{e.preventDefault();let s=suppliers.find(x=>x.id===$('poSupplier').value),p=products.find(x=>x.id===$('poProduct').value),q=Math.floor(Number($('poQty').value)),price=Number($('poPrice').value),total=q*price;if(!s||!p||q<s.moq||!Number.isFinite(total)||total<=0){toast('Check quantity, supplier MOQ and unit price.');return;}if(total>state.balance){toast('Not enough demo funds. Reduce quantity or review costs.');return;}state.balance-=total;state.spend+=total;state.pos.unshift({id:'PO-'+String(state.next++).padStart(5,'0'),supplier:s.name,product:p.name,productId:p.id,qty:q,total,model:$('poModel').value,status:'Ordered'});ledger('Purchase order — '+p.name,'Supplier purchase',-total);log('Created purchase order for '+q+' units','Sourcing');save();hideForm('poForm');toast('Demo purchase order placed.');});
-function renderPOs(){$('poRows').innerHTML=state.pos.length?state.pos.map((p,i)=>`<tr><td>${p.id}</td><td>${esc(p.supplier)}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.total)}</td><td>${p.status==='Ordered'?'<button class="btn" onclick="receivePO('+i+')">Mark received</button>':'<span class="success">Received</span>'}</td></tr>`).join(''):'<tr><td colspan="6" class="muted">No purchase orders.</td></tr>';}
-function receivePO(i){let p=state.pos[i];if(!p||p.status!=='Ordered')return;p.status='Received';state.inventory[p.productId]=(state.inventory[p.productId]||0)+p.qty;log('Received '+p.qty+' units of '+p.product,'Inventory');save();toast('Stock added to demo inventory.');}
-$('listingForm').addEventListener('submit',e=>{e.preventDefault();let sku=$('lSku').value.trim();if(state.listings.some(x=>x.sku.toLowerCase()===sku.toLowerCase())){toast('That SKU already exists. Use a unique SKU.');return;}let l={id:'l'+state.next++,title:$('lTitle').value.trim(),model:$('lModel').value,sku,price:Number($('lPrice').value),length:Number($('lLength').value),width:Number($('lWidth').value),height:Number($('lHeight').value),weight:Number($('lWeight').value),desc:$('lDesc').value,asin:'TRAIN-'+Math.random().toString(36).slice(2,10).toUpperCase(),stock:0};if(!l.title||!sku||![l.price,l.length,l.width,l.height,l.weight].every(n=>Number.isFinite(n)&&n>0)){toast('Enter valid listing details.');return;}state.listings.unshift(l);log('Created demo listing: '+l.title,'Catalog');save();hideForm('listingForm');toast('Training listing created with fictional ID.');});
-function renderListings(){$('listingRows').innerHTML=state.listings.length?state.listings.map(l=>`<tr><td><b>${esc(l.title)}</b><div class="small muted">${esc(l.model)}</div></td><td>${l.asin}</td><td>${esc(l.sku)}</td><td>${money(l.price)}</td><td>${l.length} × ${l.width} × ${l.height} cm / ${l.weight} kg</td><td><span class="pill">Active demo</span></td></tr>`).join(''):'<tr><td colspan="6" class="muted">No listings created.</td></tr>';}
-function renderInventory(){$('inventoryRows').innerHTML=state.listings.length?state.listings.map(l=>`<tr><td>${esc(l.title)}</td><td>${esc(l.sku)}</td><td>${state.inventory[l.id]||0}</td><td>0</td><td>FBA demo</td></tr>`).join(''):'<tr><td colspan="5" class="muted">Create a listing first.</td></tr>';$('shipListing').innerHTML=state.listings.map(l=>`<option value="${l.id}">${esc(l.title)}</option>`).join('');}
-$('shipmentForm').addEventListener('submit',e=>{e.preventDefault();let l=state.listings.find(x=>x.id===$('shipListing').value),q=Math.floor(Number($('shipQty').value)),boxes=Math.floor(Number($('shipBoxes').value));if(!l||q<1||boxes<1||!Number.isFinite(q)||!Number.isFinite(boxes)){toast('Create a listing and enter valid shipment quantities.');return;}if((state.inventory[l.id]||0)<q){toast('Not enough received inventory. Receive a supplier order first.');return;}let sh={id:'FBA-DEMO-'+String(state.next++).padStart(5,'0'),listing:l.title,listingId:l.id,qty:q,boxes,L:Number($('boxL').value),W:Number($('boxW').value),H:Number($('boxH').value),weight:Number($('boxWeight').value),status:'In transit'};if(![sh.L,sh.W,sh.H,sh.weight].every(n=>Number.isFinite(n)&&n>0)){toast('Enter valid carton measurements.');return;}state.inventory[l.id]-=q;state.shipments.unshift(sh);log('Created FBA practice shipment for '+q+' units','Shipping');save();hideForm('shipmentForm');toast('Shipment and practice labels generated.');});
-function renderShipments(){$('shipmentRows').innerHTML=state.shipments.length?state.shipments.map((s,i)=>`<div class="task"><div style="flex:1"><b>${s.id}</b> — ${esc(s.listing)}<div class="small muted">${s.qty} units · ${s.boxes} cartons · carton ${s.L}×${s.W}×${s.H} cm · ${s.weight} kg each</div><div class="small">${s.status}</div></div><button class="btn" onclick="printLabel(${i})">View / print demo label</button><button class="btn" onclick="receiveShipment(${i})">Mark received</button></div>`).join(''):'No shipments yet.';}
+function useProduct(id){const p=products.find(x=>x.id===id);if(!p)return;$('lTitle').value=p.name;$('lSku').value='SKU-'+p.id.toUpperCase();$('lPrice').value=p.price;$('lModel').value=p.model==='Wholesale'?'Wholesale — match existing listing':'Private Label';$('poProduct').value=id;$('poPrice').value=p.cost;$('listingForm').dataset.productId=id;go('catalog');showForm('listingForm');toast('Demo product copied into listing form.');}
+function renderSuppliers(){$('supplierRows').innerHTML=suppliers.map(s=>`<tr><td><b>${s.name}</b></td><td>${s.type}</td><td>${s.moq}</td><td>${money(s.cost)}</td></tr>`).join('');$('poSupplier').innerHTML=suppliers.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');$('poProduct').innerHTML=[...products,...state.listings.map(l=>({id:l.sourceProductId||l.id,name:l.title,cost:0}))].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');}
+$('poProduct').addEventListener('change',()=>{let p=products.find(x=>x.id===$('poProduct').value)||state.listings.find(x=>(x.sourceProductId||x.id)===$('poProduct').value);if(p)$('poPrice').value=Number(p.cost)||0;});
+$('poForm').addEventListener('submit',e=>{e.preventDefault();let s=suppliers.find(x=>x.id===$('poSupplier').value),p=products.find(x=>x.id===$('poProduct').value)||state.listings.find(x=>(x.sourceProductId||x.id)===$('poProduct').value),q=Math.floor(Number($('poQty').value)),price=Number($('poPrice').value),total=q*price;if(!s||!p||q<s.moq||!Number.isFinite(total)||total<=0){toast('Check quantity, supplier MOQ and unit price.');return;}if(total>state.balance){toast('Not enough demo funds. Reduce quantity or review costs.');return;}state.balance-=total;state.spend+=total;state.pos.unshift({id:'PO-'+String(state.next++).padStart(5,'0'),supplier:s.name,product:p.name,productId:p.id,qty:q,total,model:$('poModel').value,status:'Ordered'});ledger('Purchase order — '+p.name,'Supplier purchase',-total);log('Created purchase order for '+q+' units','Sourcing');save();hideForm('poForm');toast('Demo purchase order placed.');});
+function renderPOs(){$('poRows').innerHTML=state.pos.length?state.pos.map((p,i)=>`<tr><td>${p.id}</td><td>${esc(p.supplier)}</td><td>${esc(p.product)}</td><td>${p.qty}${p.receivedQty?` <span class="small success">(${p.receivedQty} received)</span>`:''}</td><td>${money(p.total)}</td><td>${p.status==='Ordered'?'<button class="btn" onclick="receivePO('+i+')">Mark received</button>':'<span class="success">Received</span>'}</td></tr>`).join(''):'<tr><td colspan="6" class="muted">No purchase orders.</td></tr>';}
+function receivePO(i){
+ const p=state.pos[i];if(!p||p.status!=='Ordered'||p.receivedAt)return;
+ p.status='Received';p.receivedQty=Math.max(0,Number(p.qty)||0);p.receivedAt=new Date().toISOString();
+ const linked=state.listings.find(l=>l.sourceProductId===p.productId||l.productId===p.productId||l.title.trim().toLowerCase()===String(p.product||'').trim().toLowerCase());
+ if(linked)addLocalStock(linked,p.receivedQty);
+ else {const x=stockFor(p.productId);x.local+=p.receivedQty;}
+ log('Received '+p.receivedQty+' units of '+p.product,'Inventory');save();
+ toast('Supplier stock received and added to local inventory.');
+}
+$('listingForm').addEventListener('submit',e=>{
+ e.preventDefault();const sku=$('lSku').value.trim(),editId=$('listingForm').dataset.editId||'';
+ if(state.listings.some(x=>x.id!==editId&&x.sku.toLowerCase()===sku.toLowerCase())){toast('That SKU already exists. Use a unique SKU.');return;}
+ const vals=['lPrice','lLength','lWidth','lHeight','lWeight'].map(id=>Number($(id).value));
+ if(!$('lTitle').value.trim()||!sku||vals.some(n=>!Number.isFinite(n)||n<=0)){toast('Enter a title, unique SKU and positive numeric product details.');return;}
+ const data={title:$('lTitle').value.trim(),model:$('lModel').value,sku,price:vals[0],length:vals[1],width:vals[2],height:vals[3],weight:vals[4],desc:$('lDesc').value};
+ if(editId){const l=state.listings.find(x=>x.id===editId);if(!l)return;Object.assign(l,data);delete $('listingForm').dataset.editId;log('Updated demo listing: '+l.title,'Catalog');}
+ else{state.listings.unshift({id:'l'+state.next++,...data,sourceProductId:$('listingForm').dataset.productId||'',productId:$('listingForm').dataset.productId||'',asin:'TRAIN-'+Math.random().toString(36).slice(2,10).toUpperCase(),stock:0});log('Created demo listing: '+data.title,'Catalog');}
+ save();hideForm('listingForm');$('listingForm').reset();delete $('listingForm').dataset.productId;toast(editId?'Training listing updated.':'Training listing created with fictional ID.');
+});
+function renderListings(){
+ const q=($('listingSearch')?.value||'').trim().toLowerCase();
+ const rows=state.listings.filter(l=>[l.title,l.sku,l.asin].some(v=>String(v||'').toLowerCase().includes(q)));
+ $('listingRows').innerHTML=rows.length?rows.map(l=>`<tr><td><b>${esc(l.title)}</b><div class="small muted">${esc(l.model)}</div></td><td>${esc(l.asin)}</td><td>${esc(l.sku)}</td><td>${money(l.price)}</td><td>${l.length} × ${l.width} × ${l.height} cm / ${l.weight} kg</td><td><span class="pill">Active demo</span><div class="actions"><button class="btn" onclick="editListing('${l.id}')">Edit</button><button class="btn danger" onclick="deleteListing('${l.id}')">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="6" class="muted">${q?"No matching listings.":"No listings created."}</td></tr>';
+}
+function editListing(id){
+ const l=state.listings.find(x=>x.id===id);if(!l)return;
+ $('lTitle').value=l.title;$('lModel').value=l.model;$('lSku').value=l.sku;$('lPrice').value=l.price;
+ $('lLength').value=l.length;$('lWidth').value=l.width;$('lHeight').value=l.height;$('lWeight').value=l.weight;$('lDesc').value=l.desc||'';
+ $('listingForm').dataset.editId=id;showForm('listingForm');go('catalog');
+ $('listingForm').querySelector('button[type="submit"],button:not([type])').textContent='Update demo listing';
+}
+function deleteListing(id){
+ const l=state.listings.find(x=>x.id===id);if(!l)return;
+ if(inventoryCountForListing(l)>0||state.pos.some(p=>p.productId===id&&p.status==='Ordered')||state.shipments.some(sh=>sh.listingId===id&&sh.status!=='Received')){
+  toast('Cannot delete: this listing has stock or an open practice workflow.');return;
+ }
+ if(!confirm('Delete this demo listing?'))return;
+ state.listings=state.listings.filter(x=>x.id!==id);delete state.inventory[id];log('Deleted demo listing: '+l.title,'Catalog');save();
+}
+function renderInventory(){
+ const q=($('inventorySearch')?.value||'').trim().toLowerCase();
+ const rows=state.listings.filter(l=>[l.title,l.sku].some(v=>String(v||'').toLowerCase().includes(q)));
+ $('inventoryRows').innerHTML=rows.length?rows.map(l=>{const x=stockFor(l.id),src=l.sourceProductId?stockFor(l.sourceProductId):{local:0,fba:0,inTransit:0},local=x.local+src.local,fba=x.fba+src.fba,transit=x.inTransit+src.inTransit,n=local+fba;return `<tr><td>${esc(l.title)}</td><td>${esc(l.sku)}</td><td>${n}${n<10?'<div class="small low-stock">Low stock</div>':''}<div class="small muted">Local ${local} · FBA ${fba} · In transit ${transit}</div></td><td>${transit}</td><td>Training locations</td></tr>`}).join(''):'<tr><td colspan="5" class="muted">${q?"No matching inventory.":"Create a listing first."}</td></tr>';
+ const current=$('shipListing').value;
+ $('shipListing').innerHTML=state.listings.map(l=>`<option value="${l.id}">${esc(l.title)}</option>`).join('');
+ if(state.listings.some(l=>l.id===current))$('shipListing').value=current;
+}
+function parsePositiveDecimal(value){
+ const raw=String(value??'').trim();
+ if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw))return NaN;
+ const n=Number(raw);return Number.isFinite(n)&&n>0?n:NaN;
+}
+function shipmentError(message){$('shipmentError').textContent=message;toast(message);}
+$('shipmentForm').addEventListener('submit',e=>{
+ e.preventDefault();$('shipmentError').textContent='';
+ const l=state.listings.find(x=>x.id===$('shipListing').value);
+ const qRaw=$('shipQty').value.trim(),bRaw=$('shipBoxes').value.trim();
+ const q=Number(qRaw),boxes=Number(bRaw);
+ if(!l){shipmentError('Create a demo listing before preparing a shipment.');return;}
+ if(!/^\d+$/.test(qRaw)||!Number.isSafeInteger(q)||q<=0){shipmentError('Units to ship must be a positive whole number.');return;}
+ if(!/^\d+$/.test(bRaw)||!Number.isSafeInteger(boxes)||boxes<=0){shipmentError('Number of cartons must be a positive whole number.');return;}
+ const L=parsePositiveDecimal($('boxL').value),W=parsePositiveDecimal($('boxW').value),H=parsePositiveDecimal($('boxH').value),weight=parsePositiveDecimal($('boxWeight').value);
+ if(!Number.isFinite(L)){shipmentError('Carton length must be a positive number, such as 40, 40.5 or 100.');return;}
+ if(!Number.isFinite(W)){shipmentError('Carton width must be a positive number.');return;}
+ if(!Number.isFinite(H)){shipmentError('Carton height must be a positive number.');return;}
+ if(!Number.isFinite(weight)){shipmentError('Carton weight must be a positive number.');return;}
+ if(availableLocalForListing(l)<q){shipmentError('Not enough local inventory to prepare this shipment. Receive a supplier purchase order first.');return;}
+ const sh={id:'FBA-DEMO-'+String(state.next++).padStart(5,'0'),listing:l.title,listingId:l.id,qty:q,boxes,L,W,H,weight,status:'Prepared'};
+ state.shipments.unshift(sh);log('Created FBA practice shipment for '+q+' units','Shipping');save();hideForm('shipmentForm');toast('Shipment and practice labels generated.');
+});
+function renderShipments(){
+ $('shipmentRows').innerHTML=state.shipments.length?state.shipments.map((s,i)=>`<div class="task"><div style="flex:1"><b>${esc(s.id)}</b> — ${esc(s.listing)}<div class="small muted">${s.qty} units · ${s.boxes} cartons · carton ${s.L}×${s.W}×${s.H} cm · ${s.weight} kg each</div><div class="small ${s.status==='Received'?'success':''}">Status: ${esc(s.status)}</div></div><button class="btn" onclick="printLabel(${i})">View / print demo label</button>${s.status==='Prepared'?`<button class="btn primary" onclick="dispatchShipment(${i})">Dispatch shipment</button>`:s.status==='In transit'?`<button class="btn primary" onclick="receiveShipment(${i})">Mark received</button>`:'<span class="pill success">Received</span>'}</div>`).join(''):'No shipments yet.';
+}
+function dispatchShipment(i){
+ const sh=state.shipments[i];if(!sh||sh.status!=='Prepared')return;
+ const l=state.listings.find(x=>x.id===sh.listingId);if(!l||availableLocalForListing(l)<sh.qty){toast('Insufficient local stock at dispatch.');return;}
+ if(!takeInventoryForListing(l,sh.qty)){toast('Insufficient stock; shipment was not dispatched.');return;}
+ stockFor(sh.listingId).inTransit+=sh.qty;sh.status='In transit';sh._stockMigrated=true;sh.dispatchedAt=new Date().toISOString();
+ log('Dispatched FBA practice shipment '+sh.id,'Shipping');save();toast('Shipment dispatched; local stock deducted.');
+}
 function printLabel(i){let s=state.shipments[i];let w=window.open('','_blank','width=600,height=500');if(!w){toast('Allow pop-ups to preview the practice label.');return;}w.document.write(`<html><title>DEMO SHIPPING LABEL</title><body style="font-family:Arial;padding:30px"><h2>TRAINING LABEL — NOT VALID FOR SHIPPING</h2><hr><h3>${s.id}</h3><p>${esc(s.listing)}</p><p>Cartons: ${s.boxes} | Units: ${s.qty}</p><p>Dimensions: ${s.L} × ${s.W} × ${s.H} cm</p><p>Weight: ${s.weight} kg per carton</p><hr><b>SIMULATION ONLY — NO CARRIER OR AMAZON ROUTING</b><script>window.print()<\/script></body></html>`);w.document.close();}
-function receiveShipment(i){let s=state.shipments[i];if(!s||s.status==='Received')return;s.status='Received';s.received=true;state.inventory[s.listingId]=(state.inventory[s.listingId]||0)+s.qty;log('Warehouse marked received: '+s.id,'FBA');save();}
-function createOrder(){let available=state.listings.filter(l=>(state.inventory[l.id]||0)>0);if(!available.length){toast('No sellable demo stock. Receive a purchase order and create a shipment first.');return;}let l=available[Math.floor(Math.random()*available.length)],fee=l.price*.15+l.weight*1.2+2.5,total=l.price;state.inventory[l.id]--;let o={id:'DEMO-'+String(state.next++).padStart(7,'0'),customer:['Taylor M.','Jordan K.','Alex R.','Morgan P.'][Math.floor(Math.random()*4)],listing:l.title,listingId:l.id,total,fee,status:'Unshipped'};state.orders.unshift(o);state.sales+=total;state.balance+=total-fee;ledger('Customer order '+o.id,'Sale',total);ledger('Estimated marketplace and fulfilment fees','Fees',-fee);log('Received customer order '+o.id,'Orders');save();toast('A fictional customer order was generated.');}
-function renderOrders(){$('orderRows').innerHTML=state.orders.length?state.orders.map((o,i)=>`<tr><td>${o.id}</td><td>${o.customer}</td><td>${esc(o.listing)}</td><td>${money(o.total)}</td><td><span class="pill">${o.status}</span></td><td>${o.status==='Unshipped'?`<button class="btn" onclick="processOrder(${i})">Confirm shipment</button>`:`<button class="btn" onclick="returnOrder(${i})">Simulate return</button>`}</td></tr>`).join(''):'<tr><td colspan="6" class="muted">No customer orders yet.</td></tr>';}
-function processOrder(i){let o=state.orders[i];if(!o||o.status!=='Unshipped')return;o.status='Shipped';log('Processed and shipped '+o.id,'Orders');save();toast('Demo order marked shipped.');}
-function returnOrder(i){let o=state.orders[i];if(!o||o.status==='Returned')return;if(!confirm('Simulate a customer return and refund?'))return;o.status='Returned';state.balance-=o.total;state.inventory[o.listingId]=(state.inventory[o.listingId]||0)+1;ledger('Refund for '+o.id,'Refund',-o.total);log('Processed simulated return for '+o.id,'Returns');save();toast('Demo refund and inventory update completed.');}
-$('adForm').addEventListener('submit',e=>{e.preventDefault();let c={name:$('adName').value,keyword:$('adKeyword').value,budget:Number($('adBudget').value),cpc:Number($('adCpc').value),status:'Enabled (demo)'};if(!c.name||!c.keyword||c.budget<=0||c.cpc<=0){toast('Enter valid campaign details.');return;}state.campaigns.unshift(c);log('Created PPC campaign: '+c.name,'Advertising');save();$('adForm').reset();toast('Demo campaign created.');});
-function renderAds(){$('adRows').innerHTML=state.campaigns.length?state.campaigns.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.keyword)}</td><td>${money(c.budget)}</td><td>${c.status}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">No campaigns created.</td></tr>';$('adSpend').textContent=money(0);}
-function calculate(){let price=moneyInput('cPrice'),cost=moneyInput('cCost'),ship=moneyInput('cShip'),prep=moneyInput('cPrep'),ref=moneyInput('cReferral'),fba=moneyInput('cFba'),other=moneyInput('cOther'),units=Math.max(1,Math.floor(Number($('cUnits').value)||1));let total=cost+ship+prep+ref+fba+other,profit=price-total,margin=price?profit/price*100:0,roi=(cost+ship+prep)>0?profit/(cost+ship+prep)*100:0; $('cProfit').textContent=money(profit);$('cProfit').className='metric '+(profit>=0?'success':'negative');$('cTotal').textContent=money(total);$('cMargin').textContent=margin.toFixed(1)+'%';$('cRoi').textContent=roi.toFixed(1)+'%';$('cBreak').textContent=money(total);$('cBatch').textContent=money(profit*units);log('Calculated product profitability','Finance');save();}
+function receiveShipment(i){
+ const sh=state.shipments[i];if(!sh||sh.status!=='In transit'||sh.receivedAt)return;
+ const x=stockFor(sh.listingId),qty=Math.max(0,Number(sh.qty)||0);
+ x.inTransit=Math.max(0,x.inTransit-qty);x.fba+=qty;
+ sh.status='Received';sh.received=true;sh.receivedAt=new Date().toISOString();
+ log('Warehouse marked received: '+sh.id,'FBA');save();
+ toast('Shipment received. Units moved into FBA inventory.');
+}
+function createOrder(){let available=state.listings.filter(l=>inventoryCountForListing(l)>0);if(!available.length){toast('No sellable demo stock. Receive a purchase order and create a shipment first.');return;}let l=available[Math.floor(Math.random()*available.length)],fee=l.price*.15+l.weight*1.2+2.5,total=l.price;takeInventoryForListing(l,1);let o={id:'DEMO-'+String(state.next++).padStart(7,'0'),customer:['Taylor M.','Jordan K.','Alex R.','Morgan P.'][Math.floor(Math.random()*4)],listing:l.title,listingId:l.id,total,fee,status:'Unshipped'};state.orders.unshift(o);state.sales+=total;state.balance+=total-fee;ledger('Customer order '+o.id,'Sale',total);ledger('Estimated marketplace and fulfilment fees','Fees',-fee);log('Received customer order '+o.id,'Orders');save();toast('A fictional customer order was generated.');}
+function renderOrders(){
+ const q=($('orderSearch')?.value||'').trim().toLowerCase();
+ const rows=state.orders.filter(o=>[o.id,o.customer,o.listing,o.status].some(v=>String(v||'').toLowerCase().includes(q)));
+ $('orderRows').innerHTML=rows.length?rows.map(o=>{const i=state.orders.indexOf(o);return `<tr><td>${esc(o.id)}</td><td>${esc(o.customer)}</td><td>${esc(o.listing)}</td><td>${money(o.total)}</td><td><span class="pill">${esc(o.status)}</span><div class="small muted">${o.tracking?`Tracking: ${esc(o.tracking)}`:''}</div></td><td>${o.status==='Unshipped'?`<button class="btn" onclick="processOrder(${i})">Confirm shipment</button>`:o.status!=='Returned'?`<button class="btn" onclick="returnOrder(${i})">Simulate return</button>`:'—'}</td></tr>`}).join(''):'<tr><td colspan="6" class="muted">${q?"No matching orders.":"No customer orders yet."}</td></tr>';
+}
+function processOrder(i){let o=state.orders[i];if(!o||o.status!=='Unshipped')return;o.status='Shipped';o.tracking='DEMO-TRK-'+String(state.next++).padStart(8,'0');log('Processed and shipped '+o.id,'Orders');save();toast('Demo order marked shipped.');}
+function returnOrder(i){let o=state.orders[i];if(!o||o.status==='Returned')return;if(!confirm('Simulate a customer return and refund?'))return;o.status='Returned';state.balance-=o.total;stockFor(o.listingId).local+=1;ledger('Refund for '+o.id,'Refund',-o.total);log('Processed simulated return for '+o.id,'Returns');save();toast('Demo refund and inventory update completed.');}
+$('adForm').addEventListener('submit',e=>{e.preventDefault();let c={id:'CAMP-'+String(state.next++).padStart(4,'0'),name:$('adName').value.trim(),keyword:$('adKeyword').value.trim(),budget:Number($('adBudget').value),cpc:Number($('adCpc').value),status:'Enabled (demo)',spend:0,impressions:0,clicks:0,attributedSales:0};if(!c.name||!c.keyword||c.budget<=0||c.cpc<=0){toast('Enter valid campaign details.');return;}state.campaigns.unshift(c);log('Created PPC campaign: '+c.name,'Advertising');save();$('adForm').reset();toast('Demo campaign created.');});
+function renderAds(){
+ const spend=state.campaigns.reduce((a,c)=>a+(Number(c.spend)||0),0);
+ $('adRows').innerHTML=state.campaigns.length?state.campaigns.map((c,i)=>`<tr><td>${esc(c.name)}</td><td>${esc(c.keyword)}</td><td>${money(c.budget)}</td><td>${esc(c.status)}</td><td><button class="btn" onclick="toggleCampaign(${i})">${c.status.startsWith('Enabled')?'Pause':'Resume'}</button> <button class="btn danger" onclick="deleteCampaign(${i})">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No campaigns created.</td></tr>';
+ $('adSpend').textContent=money(spend);
+}
+function toggleCampaign(i){const c=state.campaigns[i];if(!c)return;c.status=c.status.startsWith('Enabled')?'Paused (demo)':'Enabled (demo)';log((c.status.startsWith('Enabled')?'Resumed ':'Paused ')+c.name,'Advertising');save();}
+function deleteCampaign(i){if(!state.campaigns[i]||!confirm('Delete this demo campaign?'))return;const c=state.campaigns.splice(i,1)[0];log('Deleted campaign: '+c.name,'Advertising');save();}
+function calculate(){
+ const ids=['cPrice','cCost','cShip','cPrep','cReferral','cFba','cOther'];
+ const vals=ids.map(id=>Number($(id).value));
+ const unitsRaw=$('cUnits').value.trim(),units=Number(unitsRaw);
+ if(vals.some(v=>!Number.isFinite(v)||v<0)||!Number.isFinite(units)||!Number.isInteger(units)||units<1){
+  $('cProfit').textContent='Check inputs';$('cProfit').className='metric negative';return;
+ }
+ const [price,cost,ship,prep,ref,fba,other]=vals,total=cost+ship+prep+ref+fba+other,profit=price-total,margin=price?profit/price*100:0,roi=(cost+ship+prep)>0?profit/(cost+ship+prep)*100:0;
+ $('cProfit').textContent=money(profit);$('cProfit').className='metric '+(profit>=0?'success':'negative');$('cTotal').textContent=money(total);$('cMargin').textContent=margin.toFixed(1)+'%';$('cRoi').textContent=roi.toFixed(1)+'%';$('cBreak').textContent=money(total);$('cBatch').textContent=money(profit*units);
+}
 function renderFinance(){$('finBalance').textContent=money(state.balance);$('finSales').textContent=money(state.sales);$('finSpend').textContent=money(state.spend);$('finNet').textContent=money(state.sales-state.spend);$('ledgerRows').innerHTML=state.ledger.length?state.ledger.map(x=>`<tr><td>${x.date}</td><td>${esc(x.desc)}</td><td>${esc(x.type)}</td><td class="${x.amount<0?'negative':'success'}">${money(x.amount)}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">No transactions recorded.</td></tr>';}
 function renderMissions(){$('missionProgress').textContent=state.completed.length+' / '+missions.length+' completed';$('missionList').innerHTML=missions.map((m,i)=>`<div class="task"><div style="flex:1"><b>${String(i+1).padStart(2,'0')}. ${m[0]}</b><div class="small muted">${m[1]}</div></div>${state.completed.includes(i)?'<span class="success">✓ Complete</span>':`<button class="btn" onclick="go('${m[2]}')">Open task</button>`}<button class="btn" onclick="completeMission(${i})">${state.completed.includes(i)?'Done':'Mark complete'}</button></div>`).join('');}
 function completeMission(i){let checks=[true,state.pos.length>0,state.listings.length>0,state.shipments.length>0,state.orders.some(o=>o.status==='Shipped'),true];if(!checks[i]){toast('Complete the related activity before marking this mission done.');return;}if(!state.completed.includes(i))state.completed.push(i);save();toast('Mission completed.');}
 function newMission(){go('missions');}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+function csvDownload(filename,headers,rows){
+ const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=[headers.map(cell).join(','),...rows.map(r=>r.map(cell).join(','))].join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportListingsCSV(){csvDownload('seller-academy-listings.csv',['Title','ID','SKU','Price','Length cm','Width cm','Height cm','Weight kg','Model'],state.listings.map(l=>[l.title,l.asin,l.sku,l.price,l.length,l.width,l.height,l.weight,l.model]));}
+function exportInventoryCSV(){csvDownload('seller-academy-inventory.csv',['Product','SKU','Available units','Reserved'],state.listings.map(l=>[l.title,l.sku,inventoryCountForListing(l),0]));}
+function exportOrdersCSV(){csvDownload('seller-academy-orders.csv',['Order ID','Customer','Product','Total','Status','Tracking'],state.orders.map(o=>[o.id,o.customer,o.listing,o.total,o.status,o.tracking||'']));}
+function exportCampaignsCSV(){csvDownload('seller-academy-campaigns.csv',['Campaign','Keyword','Daily budget','CPC','Status','Spend'],state.campaigns.map(c=>[c.name,c.keyword,c.budget,c.cpc,c.status,c.spend||0]));}
+function exportLedgerCSV(){csvDownload('seller-academy-transactions.csv',['Date','Description','Type','Amount'],state.ledger.map(x=>[x.date,x.desc,x.type,x.amount]));}
+$('listingSearch').addEventListener('input',renderListings);
+$('inventorySearch').addEventListener('input',renderInventory);
+$('orderSearch').addEventListener('input',renderOrders);
+['cPrice','cCost','cShip','cPrep','cReferral','cFba','cOther','cUnits'].forEach(id=>$(id).addEventListener('input',calculate));
+$('shipmentForm').addEventListener('input',()=>{$('shipmentError').textContent='';});
+['paImage1','paImage2','paImage3'].forEach(id=>$(id).addEventListener('change',paGallery));
+
 const paKey='sellerAcademyProductResearchV1';
-let paRecords=[];try{paRecords=JSON.parse(localStorage.getItem(paKey)||'[]')}catch(e){paRecords=[]}
-function paVal(id){return Math.max(0,Number($(id).value)||0)}
+let paRecords=[];try{const saved=JSON.parse(localStorage.getItem(paKey)||'[]');paRecords=Array.isArray(saved)?saved:[]}catch(e){paRecords=[]}
+function paVal(id){const n=Number($(id).value);return Number.isFinite(n)&&n>0?n:0}
 function paAsinValid(v){return /^[A-Z0-9]{10}$/.test((v||'').trim().toUpperCase())}
 function paOpenProduct(){
  const asin=$('paAsin').value.trim().toUpperCase(),market=$('paMarket').value;
@@ -399,16 +584,26 @@ function paCompute(){
  else notes.push('Positive unit contribution using the entered assumptions.');
  if(!paVal('paBsr'))notes.push('BSR not entered.');
  $('paAssessment').innerHTML='<b>'+ (unit>0&&margin>=20?'Promising on entered assumptions':unit>0?'Needs careful review':'Unprofitable on entered assumptions') +'</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="small muted">Calculation uses '+monthly.toLocaleString()+' estimated units/month and '+fmt(revenue)+' estimated gross revenue. This is a model, not a forecast.</div>';
- return {asin,title:$('paTitle').value.trim(),brand:$('paBrand').value.trim(),price,bsr:paVal('paBsr'),rating:paVal('paRating'),reviews:paVal('paReviews'),daily,monthly,unit,margin,roi,revenue,monthlyNet,source:$('paSource').value.trim(),savedAt:new Date().toLocaleDateString()};
+ return {asin,title:$('paTitle').value.trim(),brand:$('paBrand').value.trim(),price,bsr:paVal('paBsr'),rating:paVal('paRating'),reviews:paVal('paReviews'),daily,monthly,unit,margin,roi,revenue,monthlyNet,source:$('paSource').value.trim(),images:['paImage1','paImage2','paImage3'].map(id=>$(id).value.trim()).filter(Boolean),savedAt:new Date().toLocaleDateString()};
+}
+function paGallery(){
+ const urls=['paImage1','paImage2','paImage3'].map(id=>$(id).value.trim()).filter(Boolean);
+ $('paGallery').innerHTML=urls.length?urls.map((u,i)=>{try{const x=new URL(u);if(!['http:','https:'].includes(x.protocol))return '';return `<img src="${esc(x.href)}" alt="Product image ${i+1}" loading="lazy" onerror="this.style.display='none'">`;}catch(e){return '';}}).join('')||'Enter valid http/https image URLs.':'Add authorized image URLs to preview a product gallery. Use images you have permission to display.';
 }
 function paAnalyze(){paCompute();toast('Analysis calculated from the values entered.');}
 function paSave(){
  const r=paCompute();if(!r.asin||!paAsinValid(r.asin)){toast('Enter a valid real ASIN in the product facts or ASIN search field.');return}
  if(!r.title){toast('Enter the verified product title first.');return}
- paRecords.unshift(r);localStorage.setItem(paKey,JSON.stringify(paRecords));paRender();toast('Research record saved locally.');
+ paRecords.unshift(r);try{localStorage.setItem(paKey,JSON.stringify(paRecords));}catch(e){paRecords.shift();toast('Could not save research: browser storage may be full or disabled.');return;}paRender();toast('Research record saved locally.');
+}
+function useResearchRecord(i){
+ const r=paRecords[i];if(!r)return;
+ $('lTitle').value=r.title||'';$('lSku').value='SKU-'+String(r.asin||('RESEARCH'+i)).replace(/[^A-Z0-9]/gi,'').slice(0,16).toUpperCase();
+ $('lPrice').value=Number(r.price)||0;$('lModel').value='Private Label';$('listingForm').dataset.productId='research-'+String(r.asin||i);
+ go('catalog');showForm('listingForm');toast('Saved research copied into a new listing. Confirm dimensions and other details.');
 }
 function paRender(){
- $('paRows').innerHTML=paRecords.length?paRecords.map(r=>`<tr><td>${esc(r.asin)}</td><td>${esc(r.title)}</td><td>${money(r.price)}</td><td>${Number(r.monthly||0).toLocaleString()}</td><td class="${r.unit>=0?'success':'negative'}">${money(r.unit)}</td><td class="${r.monthlyNet>=0?'success':'negative'}">${money(r.monthlyNet)}</td><td>${esc(r.source||'User-entered')}</td></tr>`).join(''):'<tr><td colspan="7" class="muted">No saved research yet.</td></tr>';
+ $('paRows').innerHTML=paRecords.length?paRecords.map(r=>`<tr><td>${esc(r.asin)}</td><td>${esc(r.title)}</td><td>${money(r.price)}</td><td>${Number(r.monthly||0).toLocaleString()}</td><td class="${r.unit>=0?'success':'negative'}">${money(r.unit)}</td><td class="${r.monthlyNet>=0?'success':'negative'}">${money(r.monthlyNet)}</td><td>${esc(r.source||'User-entered')} <button class="btn" onclick="useResearchRecord(${paRecords.indexOf(r)})">Create listing</button></td></tr>`).join(''):'<tr><td colspan="7" class="muted">No saved research yet.</td></tr>';
 }
 function paExport(){
  const cols=['asin','title','brand','price','bsr','rating','reviews','daily','monthly','unit','margin','roi','revenue','monthlyNet','source','savedAt'];
